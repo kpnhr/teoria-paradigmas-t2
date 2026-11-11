@@ -47,7 +47,45 @@ func ListarMatsLiberadas(historico Historico, matriz Matriz) []string {
 	if len(DetectarCiclo(matriz)) > 0 {
 		return []string{}
 	}
-	return []string{}
+
+	out := []string{}
+	// Para cada disciplina na matriz...
+	for i := 0; i < len(matriz.Disciplinas); i++ {
+		dx := matriz.Disciplinas[i]
+
+		// Passe 1: evitar contagem de matérias já concluídas
+		mat_cursada := false
+		for k := 0; k < len(historico.Aprovadas); k++ {
+			if historico.Aprovadas[k] == dx.Codigo {
+				mat_cursada = true
+				break
+			}
+		}
+		if mat_cursada {
+			continue
+		}
+
+		// Passe 2: contar de fato as matérias liberadas
+		// Para cada disciplina nos pré-requisitos...
+		pre_l := len(dx.Prerequisitos)
+		cursou := 0
+		for j := 0; j < pre_l; j++ {
+			// Para cada disciplina que o aluno cursou...
+			for k := 0; k < len(historico.Aprovadas); k++ {
+				// Contar quantos pré-requisitos foram concluídos
+				if historico.Aprovadas[k] == dx.Prerequisitos[j] {
+					cursou++
+				}
+			}
+		}
+
+		// Se a quantidade de pré-requisitos concluídos for igual ao total de pré-requisitos,
+		// significa que completamos todos eles.
+		if pre_l == cursou {
+			out = append(out, dx.Codigo)
+		}
+	}
+	return out
 }
 
 func ListarMatsBloqueadas(historico Historico, matriz Matriz) []SaidaBloqueio {
