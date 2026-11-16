@@ -1,5 +1,44 @@
 package main
 
+func is_in[T comparable](a []T, b T) bool {
+	for i := 0; i < len(a); i++ {
+		if a[i] == b {
+			return true
+		}
+	}
+	return false
+}
+
+func dedupe[T comparable](a []T) []T {
+	out := []T{}
+	for i := 0; i < len(a); i++ {
+		if !is_in(out, a[i]) {
+			out = append(out, a[i])
+		}
+	}
+	return out
+}
+
+func filter[T comparable](a []T, b ...T) []T {
+	out := []T{}
+	for i := 0; i < len(a); i++ {
+		if is_in(b, a[i]) {
+			out = append(out, a[i])
+		}
+	}
+	return out
+}
+
+func exclude[T comparable](a []T, b ...T) []T {
+	out := []T{}
+	for i := 0; i < len(a); i++ {
+		if !is_in(b, a[i]) {
+			out = append(out, a[i])
+		}
+	}
+	return out
+}
+
 func detect_ciclo(ds []Disciplina, d_atual Disciplina, ate_agora []string) []string {
 	// Para cada disciplina nos pré-requisitos...
 	for i := 0; i < len(d_atual.Prerequisitos); i++ {
@@ -31,6 +70,33 @@ func detect_ciclo(ds []Disciplina, d_atual Disciplina, ate_agora []string) []str
 	return []string{}
 }
 
+func walk_deps(ds []Disciplina, d_atual Disciplina, ate_agora []string) []string {
+	// Versão modificada de detect_ciclo que assume que não há ciclo.
+	// Para cada disciplina nos pré-requisitos...
+	out := ate_agora
+	for i := 0; i < len(d_atual.Prerequisitos); i++ {
+		// Escanear a lista completa de disciplinas...
+		for j := 0; j < len(ds); j++ {
+			// Para cada disciplina procurada, verificar se ela é nosso pré-requisito.
+			if ds[j].Codigo != d_atual.Prerequisitos[i] {
+				continue
+			}
+			// Se ela for nosso pré-requisito, rodar walk_deps nela
+			out = append(out, walk_deps(ds, ds[j], append(out, ds[j].Codigo))...)
+		}
+	}
+	return out
+}
+
+func is_ofertado(d string, o Ofertas) bool {
+	for i := 0; i < len(o.Oferta); i++ {
+		if d == o.Oferta[i].Codigo {
+			return true
+		}
+	}
+	return false
+}
+
 func DetectarCiclo(matriz Matriz) []string {
 	// fase 1: listar todas as dependências
 	out := []string{}
@@ -43,7 +109,7 @@ func DetectarCiclo(matriz Matriz) []string {
 	return out
 }
 
-func ListarMatsLiberadas(historico Historico, matriz Matriz) []string {
+func ListarMatsLiberadas(historico Historico, matriz Matriz, oferta Ofertas) []string {
 	if len(DetectarCiclo(matriz)) > 0 {
 		return []string{}
 	}
@@ -52,16 +118,13 @@ func ListarMatsLiberadas(historico Historico, matriz Matriz) []string {
 	// Para cada disciplina na matriz...
 	for i := 0; i < len(matriz.Disciplinas); i++ {
 		dx := matriz.Disciplinas[i]
-
-		// Passe 1: evitar contagem de matérias já concluídas
-		mat_cursada := false
-		for k := 0; k < len(historico.Aprovadas); k++ {
-			if historico.Aprovadas[k] == dx.Codigo {
-				mat_cursada = true
-				break
-			}
+		// Ignorar matérias não ofertadas
+		if !is_ofertado(dx.Codigo, oferta) {
+			continue
 		}
-		if mat_cursada {
+
+		// Passe 1: evitar contagem de matérias já concluídas ou que não estão ofertadas
+		if is_in(historico.Aprovadas, dx.Codigo) {
 			continue
 		}
 
@@ -88,11 +151,35 @@ func ListarMatsLiberadas(historico Historico, matriz Matriz) []string {
 	return out
 }
 
-func ListarMatsBloqueadas(historico Historico, matriz Matriz) []SaidaBloqueio {
+func ListarMatsBloqueadas(historico Historico, matriz Matriz, ofertas Ofertas) []SaidaBloqueio {
 	if len(DetectarCiclo(matriz)) > 0 {
 		return []SaidaBloqueio{}
 	}
-	return []SaidaBloqueio{}
+	mats_lib := ListarMatsLiberadas(historico, matriz, ofertas)
+	blacklist := dedupe(append(mats_lib, historico.Aprovadas...))
+
+	out := []SaidaBloqueio{}
+	// Para cada disciplina na matriz...
+	for i := 0; i < len(matriz.Disciplinas); i++ {
+		dx := matriz.Disciplinas[i]
+		// Ignorar matérias não ofertadas
+		if !is_ofertado(dx.Codigo, ofertas) {
+			continue
+		}
+
+		// Ignorar aprovadas e liberadas
+		if is_in(blacklist, dx.Codigo) {
+			continue
+		}
+
+		// Filtrar pré-requisitos, ignorando as que já cursamos
+		faltam_mat := exclude(dx.Prerequisitos, historico.Aprovadas...)
+		out = append(out, SaidaBloqueio{
+			Codigo: dx.Codigo,
+			Faltam: dedupe(faltam_mat),
+		})
+	}
+	return out
 }
 
 func ListarGradesMaximas(historico Historico, matriz Matriz, ofertas Ofertas) [][]string {

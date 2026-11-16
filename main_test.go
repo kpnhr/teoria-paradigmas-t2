@@ -8,30 +8,45 @@ import (
 	"testing"
 )
 
+func slice_equal[T any](a, b []T) bool {
+	if (len(a) == 0) && (len(b) == 0) {
+		return true
+	}
+	if len(a) != len(b) {
+		return false
+	}
+	for i := 0; i < len(a); i++ {
+		if !reflect.DeepEqual(a[i], b[i]) {
+			return false
+		}
+	}
+	return true
+}
+
 func bateria_testes(t *testing.T, historico Historico, matriz Matriz, ofertas Ofertas, saida_esperada Caso) {
 	t.Run("Detectar ciclo", func(t *testing.T) {
 		want := saida_esperada.Ciclo
 		got := DetectarCiclo(matriz)
 
-		if !reflect.DeepEqual(want, got) {
+		if !slice_equal(want, got) {
 			t.Errorf("got %q want %q", got, want)
 		}
 	})
 
 	t.Run("Listar matérias liberadas", func(t *testing.T) {
 		want := saida_esperada.Liberadas
-		got := ListarMatsLiberadas(historico, matriz)
+		got := ListarMatsLiberadas(historico, matriz, ofertas)
 
-		if !reflect.DeepEqual(want, got) {
+		if !slice_equal(want, got) {
 			t.Errorf("got %q want %q", got, want)
 		}
 	})
 
 	t.Run("Listar matérias bloqueadas", func(t *testing.T) {
 		want := saida_esperada.Bloqueadas
-		got := ListarMatsBloqueadas(historico, matriz)
+		got := ListarMatsBloqueadas(historico, matriz, ofertas)
 
-		if !reflect.DeepEqual(want, got) {
+		if !slice_equal(want, got) {
 			t.Errorf("got %q want %q", got, want)
 		}
 	})
@@ -40,7 +55,7 @@ func bateria_testes(t *testing.T, historico Historico, matriz Matriz, ofertas Of
 		want := saida_esperada.Grades_maximas
 		got := ListarGradesMaximas(historico, matriz, ofertas)
 
-		if !reflect.DeepEqual(want, got) {
+		if !slice_equal(want, got) {
 			t.Errorf("got %q want %q", got, want)
 		}
 	})
@@ -64,14 +79,6 @@ func TestT2(t *testing.T) {
 	var matriz_base Matriz
 	var ofertas_base Ofertas
 
-	/*
-		dat1, de1 := os.ReadFile("dados/historico.json")
-		json.Unmarshal(dat1, &historico_base)
-		dat2, de2 := os.ReadFile("dados/matriz.json")
-		json.Unmarshal(dat2, &matriz_base)
-		dat3, de3 := os.ReadFile("dados/oferta.json")
-		json.Unmarshal(dat3, &ofertas_base)
-	*/
 	load_data("dados/historico.json", &historico_base)
 	load_data("dados/matriz.json", &matriz_base)
 	load_data("dados/oferta.json", &ofertas_base)
