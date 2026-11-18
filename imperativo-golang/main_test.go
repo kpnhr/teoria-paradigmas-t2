@@ -84,7 +84,7 @@ func TestT2(t *testing.T) {
 	load_data("dados/oferta.json", &ofertas_base)
 
 	var casos map[string]Caso
-	dat_casos, _ := os.ReadFile("saidas_esperadas.json")
+	dat_casos, _ := os.ReadFile("dados/saidas_esperadas.json")
 	json.Unmarshal(dat_casos, &casos)
 
 	t.Run("Caso 1: Entrada normal", func(t *testing.T) {
