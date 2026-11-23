@@ -1,5 +1,15 @@
 package main
 
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"log"
+	"os"
+
+	"github.com/urfave/cli/v3"
+)
+
 func is_in[T comparable](a []T, b T) bool {
 	for i := 0; i < len(a); i++ {
 		if a[i] == b {
@@ -187,4 +197,58 @@ func ListarGradesMaximas(historico Historico, matriz Matriz, ofertas Ofertas) []
 		return [][]string{}
 	}
 	return [][]string{}
+}
+
+func load_json[E any](fn string, val *E) {
+	dat, read_err := os.ReadFile(fn)
+	if read_err != nil {
+		log.Fatal(read_err)
+	}
+
+	json_err := json.Unmarshal(dat, val)
+	if json_err != nil {
+		log.Fatal(json_err)
+	}
+}
+
+func main() {
+	cmd := &cli.Command{
+		Flags: []cli.Flag{
+			&cli.StringFlag{
+				Name:  "historico",
+				Value: "dados/historico.json",
+				Usage: "JSON contendo o histórico do aluno",
+			},
+			&cli.StringFlag{
+				Name:  "matriz",
+				Value: "dados/matriz.json",
+				Usage: "JSON contendo a matriz do curso",
+			},
+			&cli.StringFlag{
+				Name:  "ofertas",
+				Value: "dados/oferta.json",
+				Usage: "JSON contendo as matérias atualmente ofertadas",
+			},
+		},
+		Action: func(ctx context.Context, cmd *cli.Command) error {
+			var historico Historico
+			var matriz Matriz
+			var ofertas Ofertas
+
+			load_json(cmd.String("historico"), &historico)
+			load_json(cmd.String("matriz"), &matriz)
+			load_json(cmd.String("ofertas"), &ofertas)
+
+			fmt.Println("Ciclos detectados:", DetectarCiclo(matriz))
+			fmt.Println("Matérias liberadas:", ListarMatsLiberadas(historico, matriz, ofertas))
+			fmt.Println("Matérias bloqueadas:", ListarMatsBloqueadas(historico, matriz, ofertas))
+			fmt.Println("Grades no limite de CH:", ListarGradesMaximas(historico, matriz, ofertas))
+
+			return nil
+		},
+	}
+
+	if err := cmd.Run(context.Background(), os.Args); err != nil {
+		log.Fatal(err)
+	}
 }
