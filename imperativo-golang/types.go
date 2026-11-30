@@ -45,3 +45,19 @@ type Caso struct {
 	Bloqueadas     []SaidaBloqueio `json:"bloqueadas"`
 	Grades_maximas [][]string      `json:"grades_maximas"`
 }
+
+// Estruturas auxiliares para busca imperativa de grades máximas
+type Candidata struct {
+	Codigo   string
+	Ch       int
+	Horarios []Horario
+}
+
+type EstadoBusca struct {
+	Candidatas []Candidata
+	TetoCh     int
+	Escolhidas []Candidata
+	ChAtual    int
+	MelhorTam  int
+	Melhores   [][]string
+}
