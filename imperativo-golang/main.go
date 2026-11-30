@@ -10,97 +10,6 @@ import (
 	"github.com/urfave/cli/v3"
 )
 
-func is_in[T comparable](a []T, b T) bool {
-	for i := 0; i < len(a); i++ {
-		if a[i] == b {
-			return true
-		}
-	}
-	return false
-}
-
-func dedupe[T comparable](a []T) []T {
-	out := []T{}
-	for i := 0; i < len(a); i++ {
-		if !is_in(out, a[i]) {
-			out = append(out, a[i])
-		}
-	}
-	return out
-}
-
-func filter[T comparable](a []T, b ...T) []T {
-	out := []T{}
-	for i := 0; i < len(a); i++ {
-		if is_in(b, a[i]) {
-			out = append(out, a[i])
-		}
-	}
-	return out
-}
-
-func exclude[T comparable](a []T, b ...T) []T {
-	out := []T{}
-	for i := 0; i < len(a); i++ {
-		if !is_in(b, a[i]) {
-			out = append(out, a[i])
-		}
-	}
-	return out
-}
-
-func ordenarStrings(lista []string) {
-	for i := 1; i < len(lista); i++ {
-		chave := lista[i]
-		j := i - 1
-		for j >= 0 && lista[j] > chave {
-			lista[j+1] = lista[j]
-			j--
-		}
-		lista[j+1] = chave
-	}
-}
-
-func ordenarBloqueios(lista []SaidaBloqueio) {
-	for i := 1; i < len(lista); i++ {
-		chave := lista[i]
-		j := i - 1
-		for j >= 0 && lista[j].Codigo > chave.Codigo {
-			lista[j+1] = lista[j]
-			j--
-		}
-		lista[j+1] = chave
-	}
-}
-
-func gradeMaior(a []string, b []string) bool {
-	minLen := len(a)
-	if len(b) < minLen {
-		minLen = len(b)
-	}
-	for i := 0; i < minLen; i++ {
-		if a[i] != b[i] {
-			return a[i] > b[i]
-		}
-	}
-	return len(a) > len(b)
-}
-
-func ordenarGrades(grades [][]string) {
-	for i := 0; i < len(grades); i++ {
-		ordenarStrings(grades[i])
-	}
-	for i := 1; i < len(grades); i++ {
-		chave := grades[i]
-		j := i - 1
-		for j >= 0 && gradeMaior(grades[j], chave) {
-			grades[j+1] = grades[j]
-			j--
-		}
-		grades[j+1] = chave
-	}
-}
-
 func detect_ciclo(ds []Disciplina, d_atual Disciplina, ate_agora []string) []string {
 	// Para cada disciplina nos pré-requisitos...
 	for i := 0; i < len(d_atual.Prerequisitos); i++ {
@@ -130,24 +39,6 @@ func detect_ciclo(ds []Disciplina, d_atual Disciplina, ate_agora []string) []str
 	// Como não tem nenhum caminho que leve a um ciclo infinito, retornamos
 	// uma lista vazia
 	return []string{}
-}
-
-func walk_deps(ds []Disciplina, d_atual Disciplina, ate_agora []string) []string {
-	// Versão modificada de detect_ciclo que assume que não há ciclo.
-	// Para cada disciplina nos pré-requisitos...
-	out := ate_agora
-	for i := 0; i < len(d_atual.Prerequisitos); i++ {
-		// Escanear a lista completa de disciplinas...
-		for j := 0; j < len(ds); j++ {
-			// Para cada disciplina procurada, verificar se ela é nosso pré-requisito.
-			if ds[j].Codigo != d_atual.Prerequisitos[i] {
-				continue
-			}
-			// Se ela for nosso pré-requisito, rodar walk_deps nela
-			out = append(out, walk_deps(ds, ds[j], append(out, ds[j].Codigo))...)
-		}
-	}
-	return out
 }
 
 func is_ofertado(d string, o Ofertas) bool {
