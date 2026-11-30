@@ -7,8 +7,9 @@ Integrantes do grupo:
 - Ricardo Maurício Santana Costa
 
 ## Implementações
-- Imperativa: Go
+- [Imperativa](imperativo-golang/): Go
 - Orientada a objetos: 
-- Funcional: 
+- [Funcional](funcional-python/): Python
+- [Gerada por IA](slop-golang/): Go
 
 A documentação de cada implementação está presente em sua pasta.
