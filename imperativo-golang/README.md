@@ -1,7 +1,5 @@
 # Imperativo - Golang
 
-
-
 ## Teste manual
 Para usar os dados padrão, execute:
 ```
