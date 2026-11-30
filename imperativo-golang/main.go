@@ -238,12 +238,14 @@ func main() {
 			load_json(cmd.String("historico"), &historico)
 			load_json(cmd.String("matriz"), &matriz)
 			load_json(cmd.String("ofertas"), &ofertas)
-
-			fmt.Println("Ciclos detectados:", DetectarCiclo(matriz))
-			fmt.Println("Matérias liberadas:", ListarMatsLiberadas(historico, matriz, ofertas))
-			fmt.Println("Matérias bloqueadas:", ListarMatsBloqueadas(historico, matriz, ofertas))
-			fmt.Println("Grades no limite de CH:", ListarGradesMaximas(historico, matriz, ofertas))
-
+			out := Caso{
+				Ciclo:          DetectarCiclo(matriz),
+				Liberadas:      ListarMatsLiberadas(historico, matriz, ofertas),
+				Bloqueadas:     ListarMatsBloqueadas(historico, matriz, ofertas),
+				Grades_maximas: ListarGradesMaximas(historico, matriz, ofertas),
+			}
+			out_j, _ := json.Marshal(out)
+			fmt.Println(string(out_j))
 			return nil
 		},
 	}
