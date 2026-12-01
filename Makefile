@@ -18,7 +18,15 @@ run: $(dados) run_funcional run_imperativo run_oop
 
 run_funcional:
 	python3 funcional-python/main.py dados/matriz.json dados/oferta.json dados/historico.json
-run_imperativo:
+run_imperativo: imperativo
 	./imperativo --matriz dados/matriz.json --historico dados/historico.json --oferta dados/oferta.json
-run_oop:
+run_oop: oop.jar
 	java -jar oop.jar dados/matriz.json dados/oferta.json dados/historico.json
+
+bench_all: imperativo oop.jar
+	T2_BENCH=1000 python3 funcional-python/main.py dados/matriz.json dados/oferta.json dados/historico.json > bench_funcional.json
+	T2_BENCH=1000 ./imperativo --matriz dados/matriz.json --historico dados/historico.json --oferta dados/oferta.json > bench_imperativo.json
+	T2_BENCH=1000 java -jar oop.jar dados/matriz.json dados/oferta.json dados/historico.json > bench_oop.json
+
+report_all: bench_funcional.json bench_imperativo.json bench_oop.json
+	
