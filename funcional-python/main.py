@@ -7,6 +7,8 @@ from validacao import detectar_ciclo
 from typing import Dict, FrozenSet, Tuple
 from modelos import Disciplina, OfertaDisciplina
 from pathlib import Path
+import os
+import time
 
 def _pasta_dados() -> Path:
     aqui = Path(__file__).resolve().parent
@@ -49,6 +51,55 @@ def main() -> None:
     matriz = ler_matriz(caminho_matriz)
     oferta = ler_oferta(caminho_oferta)
     historico, teto = ler_historico_e_teto(caminho_historico)
+
+    if os.environ.get("T2_BENCH"):
+        try:
+            t2runs = int(os.environ["T2_BENCH"])
+        except:
+            print("T2_BENCH precisa ser um número!")
+            return
+
+        runs_ciclo, runs_lib, runs_bloq, runs_grades = ([], [], [], [])
+        # aquecer
+        for _ in range(100):
+            detectar_ciclo(matriz)
+            li = obter_liberadas(matriz, oferta, historico)
+            obter_bloqueadas(matriz, oferta, historico)
+            encontrar_maiores_grades(li, matriz, oferta, teto)
+
+        for _ in range(t2runs):
+            ciclo_i = time.time()
+            detectar_ciclo(matriz)
+            ciclo_e = time.time()
+            runs_ciclo.append(ciclo_e - ciclo_i)
+
+            ciclo_i = time.time()
+            obter_liberadas(matriz, oferta, historico)
+            ciclo_e = time.time()
+            runs_lib.append(ciclo_e - ciclo_i)
+
+            ciclo_i = time.time()
+            obter_bloqueadas(matriz, oferta, historico)
+            ciclo_e = time.time()
+            runs_bloq.append(ciclo_e - ciclo_i)
+
+            ciclo_i = time.time()
+            encontrar_maiores_grades(obter_liberadas(matriz, oferta, historico), matriz, oferta, teto)
+            ciclo_e = time.time()
+            runs_grades.append(ciclo_e - ciclo_i)
+
+        print(json.dumps({
+            "run_count": t2runs,
+            "media_ciclo": sum(runs_ciclo) / t2runs,
+            "media_liberadas": sum(runs_lib) / t2runs,
+            "media_bloqueadas": sum(runs_bloq) / t2runs,
+            "media_grades_maximas": sum(runs_grades) / t2runs,
+            "runs_ciclo": runs_ciclo,
+            "runs_liberadas": runs_lib,
+            "runs_bloqueadas": runs_bloq,
+            "runs_grades_maximas": runs_grades,
+        }))    
+        return
 
     saida = montar_saida(matriz, oferta, historico, teto)
     print(json.dumps(saida, ensure_ascii=False, indent=2))
