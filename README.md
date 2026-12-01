@@ -8,7 +8,7 @@ Integrantes do grupo:
 
 ## Implementações
 - [Imperativa](imperativo-golang/): Go
-- Orientada a objetos: 
+- [Orientada a objetos](orientado-a-objetos-java/): Java 
 - [Funcional](funcional-python/): Python
 - [Gerada por IA](slop-golang/): Go
 
