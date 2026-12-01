@@ -61,3 +61,15 @@ type EstadoBusca struct {
 	MelhorTam  int
 	Melhores   [][]string
 }
+
+type BenchResults struct {
+	RunCount           int       `json:"run_count"`
+	MediaCiclo         float64   `json:"media_ciclo"`
+	MediaLiberadas     float64   `json:"media_liberadas"`
+	MediaBloqueadas    float64   `json:"media_bloqueadas"`
+	MediaGradesMaximas float64   `json:"media_grades_maximas"`
+	RunsCiclo          []float64 `json:"runs_ciclo"`
+	RunsLiberadas      []float64 `json:"runs_liberadas"`
+	RunsBloqueadas     []float64 `json:"runs_bloqueadas"`
+	RunsGradesMaximas  []float64 `json:"runs_grades_maximas"`
+}

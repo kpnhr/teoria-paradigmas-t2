@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"strconv"
+	"time"
 
 	"github.com/urfave/cli/v3"
 )
@@ -274,6 +276,14 @@ func load_json[E any](fn string, val *E) {
 	}
 }
 
+func sum(x []float64) float64 {
+	o := 0.0
+	for i := 0; i < len(x); i++ {
+		o += x[i]
+	}
+	return o
+}
+
 func main() {
 	cmd := &cli.Command{
 		Flags: []cli.Flag{
@@ -297,10 +307,71 @@ func main() {
 			var historico Historico
 			var matriz Matriz
 			var ofertas Ofertas
-
 			load_json(cmd.String("historico"), &historico)
 			load_json(cmd.String("matriz"), &matriz)
 			load_json(cmd.String("ofertas"), &ofertas)
+
+			t2bench, t2empty := os.LookupEnv("T2_BENCH")
+			if t2empty {
+				runs_ciclo := []float64{}
+				runs_liberadas := []float64{}
+				runs_bloqueadas := []float64{}
+				runs_grades_maximas := []float64{}
+
+				t2runs, err := strconv.Atoi(t2bench)
+				if err != nil {
+					log.Fatalf("T2_BENCH precisa ser um número!")
+				}
+
+				// aquecer
+				for i := 0; i < 100; i++ {
+					DetectarCiclo(matriz)
+					ListarMatsLiberadas(historico, matriz, ofertas)
+					ListarMatsBloqueadas(historico, matriz, ofertas)
+					ListarGradesMaximas(historico, matriz, ofertas)
+				}
+				for i := 0; i < t2runs; i++ {
+					// Detecção de ciclo
+					ciclo_i := time.Now()
+					DetectarCiclo(matriz)
+					ciclo_e := time.Now()
+					runs_ciclo = append(runs_ciclo, ciclo_e.Sub(ciclo_i).Seconds())
+
+					// Mats. liberadas
+					lib_i := time.Now()
+					ListarMatsLiberadas(historico, matriz, ofertas)
+					lib_e := time.Now()
+					runs_liberadas = append(runs_liberadas, lib_e.Sub(lib_i).Seconds())
+
+					// Mats bloqueadas
+					bloq_i := time.Now()
+					ListarMatsBloqueadas(historico, matriz, ofertas)
+					bloq_e := time.Now()
+					runs_bloqueadas = append(runs_bloqueadas, bloq_e.Sub(bloq_i).Seconds())
+
+					// Grades máximas
+					max_i := time.Now()
+					ListarGradesMaximas(historico, matriz, ofertas)
+					max_e := time.Now()
+					runs_grades_maximas = append(runs_grades_maximas, max_e.Sub(max_i).Seconds())
+				}
+
+				results := BenchResults{
+					RunCount:           t2runs,
+					MediaCiclo:         sum(runs_ciclo) / float64(t2runs),
+					MediaLiberadas:     sum(runs_liberadas) / float64(t2runs),
+					MediaBloqueadas:    sum(runs_bloqueadas) / float64(t2runs),
+					MediaGradesMaximas: sum(runs_grades_maximas) / float64(t2runs),
+					RunsCiclo:          runs_ciclo,
+					RunsLiberadas:      runs_liberadas,
+					RunsBloqueadas:     runs_bloqueadas,
+					RunsGradesMaximas:  runs_grades_maximas,
+				}
+				out_j, _ := json.Marshal(results)
+				fmt.Println(string(out_j))
+				return nil
+			}
+
 			out := MontarSaida(historico, matriz, ofertas)
 			out_j, _ := json.Marshal(out)
 			fmt.Println(string(out_j))
