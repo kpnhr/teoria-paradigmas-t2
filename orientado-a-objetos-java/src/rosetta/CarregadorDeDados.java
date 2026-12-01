@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.function.Supplier;
 import rosetta.dominio.Aluno;
 import rosetta.dominio.BuscaDeGrades;
 import rosetta.dominio.ConflitoDeHorario;
@@ -32,6 +33,11 @@ public final class CarregadorDeDados {
     }
 
     public Relatorio gerarRelatorio() throws IOException {
+        return carregar().get();
+    }
+
+    /** Lê os arquivos uma vez; cada chamada ao resultado responde de novo às quatro perguntas. */
+    public Supplier<Relatorio> carregar() throws IOException {
         MatrizCurricular curricular = montarMatriz(ler(matriz));
         OfertaSemestre semestre = montarOferta(ler(oferta), curricular);
         ValorJson dadosDoAluno = ler(historico);
@@ -41,7 +47,8 @@ public final class CarregadorDeDados {
                 new ConflitoDeHorario()));
         Aluno aluno = new Aluno(dadosDoAluno.campo("aprovadas").textos());
 
-        return new Planejador(curricular, semestre, busca).planejarPara(aluno);
+        Planejador planejador = new Planejador(curricular, semestre, busca);
+        return () -> planejador.planejarPara(aluno);
     }
 
     private ValorJson ler(Path arquivo) throws IOException {
