@@ -48,4 +48,25 @@ A única restrição da grade é conflito de horário e teto. Não é preciso ve
 ...
 
 # Orientado a objetos (...)
-...
+
+# Orientado a objetos (Java)
+O código Java dessa implementação foi gerado por IA (Claude Sonnet 5.5, via chat). Isso 
+inclui o domínio, a leitura e escrita de JSON, os testes, as saídas em `esperado/` 
+(transcritas do enunciado) e o `README.md` da pasta.
+
+Na medição, foram gerados por IA o `executar_java.py`, o `MedicaoQuente.java`, o ajuste no 
+`CarregadorDeDados.java` e o `README.md` de `medicao/`. O `gerar_matriz.py` e o 
+`estatisticas.py` são cópias do arnês de medição já existente no grupo.
+
+A organização das pastas foi adaptada ao padrão do grupo. Os cinco casos de teste e a medição 
+foram executados em máquina de um integrante.
+
+<details>
+<summary>Resumo dos pedidos feitos à IA</summary>
+
+Os pedidos abaixo são um resumo, não a transcrição literal dos prompts.
+
+- **Código:** análise de um projeto de teste (não incluído no repositório) em relação aos critérios de orientação a objetos do enunciado, correção dos problemas encontrados e conversão para Java.
+- **README:** elaboração do `README.md` da pasta, descrevendo execução, estrutura e funcionamento.
+- **Medição:** adaptação do arnês de medição do grupo (Python) para a versão em Java, com regimes frio e quente, ajustada à organização de pastas do grupo.
+</details>
