@@ -84,3 +84,27 @@ Os pedidos abaixo são um resumo, não a transcrição literal dos prompts.
 - **README:** elaboração do `README.md` da pasta, descrevendo execução, estrutura e funcionamento.
 - **Medição:** adaptação do arnês de medição do grupo (Python) para a versão em Java, com regimes frio e quente, ajustada à organização de pastas do grupo.
 </details>
+
+### Medição, auditoria e análise comparativa (apoio de IA)
+
+**Ferramenta:** Claude (Anthropic), em conversa de chat, com execução de código em ambiente de desenvolvimento.
+
+**Onde a IA foi usada:**
+
+1. **Harness de medição unificado** (`Makefile`, `testar.py`, `implementacoes.py`, `medicao/executar_medicoes.py`, `medicao/estatisticas.py`, `medicao/gerar_matriz.py`, `medicao/README.md`): a IA escreveu os scripts que rodam as três implementações (Go, Python e Java) com a mesma interface, comparam as saídas com o gabarito (`make test`) e medem os regimes frio e quente (`make bench`). Também implementou o modo `T2_BENCH` na versão Java, que imprime o JSON de tempos em vez da resposta.
+2. **`AUDITORIA.md` e `auditoria/rodar_auditoria.py`**: a IA analisou a versão gerada por IA (`slop-golang/`), apontou o defeito encontrado na construção das grades (grade vazia duplicada) e redigiu a tabela das 8 categorias de erro. O código da pasta `slop-golang/` não foi alterado.
+3. **`ANALISE.md` e scripts de apoio** (`medicao/metricas_legibilidade.py`, `medicao/experimentos/go_biblioteca_padrao.py`, `medicao/experimentos/python_mesma_linguagem.py`): a IA escreveu o texto da análise (legibilidade, expressividade, desempenho e conclusão) e os scripts que calculam as métricas de legibilidade e rodam os experimentos de mesma linguagem e de biblioteca padrão.
+
+**Resumo dos pedidos feitos:**
+- Unificar o harness de medição de Python e Java e criar um único comando que roda as três implementações e compara com o gabarito.
+- Auxiliar na redação do `AUDITORIA.md` a partir da execução da versão gerada por IA.
+- Redigir o `ANALISE.md` a partir das medições e dos experimentos exigidos pela seção 7 do enunciado.
+
+**O que foi verificado por nós:**
+- `make test` rodado na nossa máquina (todos os casos passando).
+- Saída do `make bench` colada no `ANALISE.md` a partir da execução na nossa máquina. *(confirmar antes de entregar)*
+- Números do `ANALISE.md` marcados como medidos no ambiente da IA (escala da pergunta 4, experimentos de mesma linguagem e de biblioteca padrão, limite de recursão) foram reexecutados por nós. *(confirmar antes de entregar)*
+
+**O que não foi feito pela IA:**
+- O teste de leitura com pessoa de outro trio (seção 7) e a decisão de quem escreveu e revisou cada parte.
+- A parte em Go.
