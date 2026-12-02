@@ -25,6 +25,20 @@ Executar com outros arquivos, informados **nesta ordem**: matriz, oferta e hist�
 java -cp out rosetta.Main dados/matriz.json dados/oferta.json dados/caso5_teto_reduzido.json
 ```
 
+Medir cada pergunta (modo de medição): com a variável de ambiente `T2_BENCH` definida, o programa
+não imprime a resposta do problema. Ele executa cada uma das quatro perguntas `T2_BENCH` vezes e
+imprime os tempos, em segundos. Os caminhos dos arquivos funcionam como no modo normal.
+
+```sh
+T2_BENCH=1000 java -cp out rosetta.Main medicao/dados_ampliados/matriz_ampliada.json medicao/dados_ampliados/oferta_ampliada.json medicao/dados_ampliados/historico_ampliado.json
+```
+
+Saída: `run_count`, `media_ciclo`, `media_liberadas`, `media_bloqueadas`, `media_grades_maximas` e as
+listas `runs_ciclo`, `runs_liberadas`, `runs_bloqueadas`, `runs_grades_maximas` (um tempo por execução).
+Cada função é cronometrada isoladamente; a busca de grades recebe a lista de liberadas já calculada.
+Se a matriz tiver ciclo, só `ciclo` é medido, e as outras médias saem `null` com listas vazias.
+Um valor de `T2_BENCH` que não seja inteiro positivo encerra o programa com erro.
+
 Testar os cinco casos do enunciado:
 
 ```sh
