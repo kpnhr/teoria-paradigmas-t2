@@ -45,7 +45,22 @@ A única restrição da grade é conflito de horário e teto. Não é preciso ve
 </details>
 
 # Funcional (Python)
-...
+## ChatGPT
+
+Usado para entender as regras do paradigma funcional, organizar as pastas, criar um guia dos arquivos e corrigir e otimizar código. As sugestões de uma das ferramentas tiveram muitas falhas e quebraram regras do enunciado, e o desenvolvimento seguiu com o Claude.
+**Gerou:** a primeira versão dos arquivos (`calculos`, `grade`,), o `rodar_testes.py`, o `README.md` e um roteiro passo a passo.
+- **Reescritos pelo autor, com orientação:** `modelos.py`, `dados.py`, `validacao.py` e `main.py`.
+- **Aceitos sem mudar a lógica:** `calculos.py`, `grade.py` e `rodar_testes.py`.
+- **Corrigido:** nomes de campos do JSON ajustados ao formato oficial; compreensões trocadas por `map`/`filter` (regra "sem laços"); listas temporárias trocadas por tuplas; busca da pasta `dados/`; erros de nome e de import (`OfertaDisciplina`, `_visitar`, `mapa_disciplinas`); função duplicada em `validacao.py`; `main()` que faltava no `main.py`.
+
+## Pasta `medicao/`
+
+Gerada inteiramente por IA (**[preencher: ferramenta]**). O autor não escreveu esse código. O arnês foi executado e os resultados ficaram em `medicao/resultados/`.
+
+## Verificação
+
+`python rodar_testes.py` dá 5 de 5 casos. Análise automática dos seis arquivos da solução: sem `for`, `while`, compreensões, métodos que alteram coleção ou reatribuição. O `main.py` também roda na matriz de 200 disciplinas sem alterar o limite de recursão.
+
 
 # Orientado a objetos (...)
 
