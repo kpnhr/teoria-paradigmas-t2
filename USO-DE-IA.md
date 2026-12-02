@@ -62,7 +62,6 @@ Gerada inteiramente por IA (**[preencher: ferramenta]**). O autor não escreveu 
 `python rodar_testes.py` dá 5 de 5 casos. Análise automática dos seis arquivos da solução: sem `for`, `while`, compreensões, métodos que alteram coleção ou reatribuição. O `main.py` também roda na matriz de 200 disciplinas sem alterar o limite de recursão.
 
 
-# Orientado a objetos (...)
 
 # Orientado a objetos (Java)
 O código Java dessa implementação foi gerado por IA (Claude Sonnet 5.5, via chat). Isso 
