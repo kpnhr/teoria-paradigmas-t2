@@ -2,21 +2,21 @@ package rosetta;
 
 import java.io.IOException;
 import java.io.Writer;
-import java.util.List;
 import java.util.function.Supplier;
-import rosetta.dominio.DisciplinaOfertada;
 
 /**
  * Modo de medição (variável de ambiente T2_BENCH): executa cada uma das quatro perguntas N vezes
  * e escreve, em vez da resposta do problema, o tempo médio e o tempo de cada execução, em segundos.
  *
- * <p>Cada função é cronometrada isoladamente: a entrada de uma pergunta (por exemplo, a lista de
- * liberadas que alimenta a busca de grades) é calculada antes do cronômetro. Os resultados são
- * guardados num campo volátil para o JIT não eliminar o cálculo. Cada amostra inclui o custo de
- * duas chamadas a {@code System.nanoTime()}. Se a matriz tiver ciclo, só a pergunta 1 é executada,
+ * <p>Mesma convenção das versões em Go e Python do grupo: 100 execuções de aquecimento descartadas
+ * antes das medidas, e a pergunta 4 cronometrada junto com o cálculo das liberadas que a alimenta.
+ * Os resultados são guardados num campo volátil para o JIT não eliminar o cálculo. Cada amostra
+ * inclui o custo de duas chamadas a {@code System.nanoTime()}. Se a matriz tiver ciclo, só a pergunta 1 é executada,
  * como no modo normal; as demais saem com média {@code null} e lista vazia.
  */
 public final class Benchmark {
+
+    private static final int AQUECIMENTO = 100;
 
     private static volatile Object ultimoResultado;
 
@@ -42,10 +42,9 @@ public final class Benchmark {
         long[] bloqueadas = null;
         long[] grades = null;
         if (!temCiclo) {
-            List<DisciplinaOfertada> entradaDaBusca = planejador.liberadas(aluno);
             liberadas = medir(() -> planejador.liberadas(aluno));
             bloqueadas = medir(() -> planejador.bloqueadas(aluno));
-            grades = medir(() -> planejador.gradesMaximas(entradaDaBusca));
+            grades = medir(() -> planejador.gradesMaximas(planejador.liberadas(aluno)));
         }
 
         saida.write("{\n  \"run_count\": " + repeticoes + ",\n");
@@ -59,6 +58,9 @@ public final class Benchmark {
     }
 
     private long[] medir(Supplier<Object> funcao) {
+        for (int i = 0; i < AQUECIMENTO; i++) {
+            ultimoResultado = funcao.get();
+        }
         long[] nanos = new long[repeticoes];
         for (int i = 0; i < repeticoes; i++) {
             long inicio = System.nanoTime();
