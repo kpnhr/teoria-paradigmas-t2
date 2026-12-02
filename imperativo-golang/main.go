@@ -64,10 +64,6 @@ func DetectarCiclo(matriz Matriz) []string {
 }
 
 func ListarMatsLiberadas(historico Historico, matriz Matriz, oferta Ofertas) []string {
-	if len(DetectarCiclo(matriz)) > 0 {
-		return nil
-	}
-
 	out := []string{}
 	// Para cada disciplina na matriz...
 	for i := 0; i < len(matriz.Disciplinas); i++ {
@@ -108,9 +104,6 @@ func ListarMatsLiberadas(historico Historico, matriz Matriz, oferta Ofertas) []s
 }
 
 func ListarMatsBloqueadas(historico Historico, matriz Matriz, ofertas Ofertas) []SaidaBloqueio {
-	if len(DetectarCiclo(matriz)) > 0 {
-		return nil
-	}
 	mats_lib := ListarMatsLiberadas(historico, matriz, ofertas)
 	blacklist := dedupe(append(mats_lib, historico.Aprovadas...))
 
@@ -225,10 +218,6 @@ func buscarGradesMaximas(idx int, estado *EstadoBusca) {
 }
 
 func ListarGradesMaximas(historico Historico, matriz Matriz, ofertas Ofertas) [][]string {
-	if len(DetectarCiclo(matriz)) > 0 {
-		return nil
-	}
-
 	liberadas := ListarMatsLiberadas(historico, matriz, ofertas)
 	candidatas := montarCandidatas(liberadas, matriz, ofertas)
 
